@@ -1,0 +1,35 @@
+Sub PintarNombresCorrectos()
+
+    Dim ws As Worksheet
+    Dim celda As Range
+    Dim regex As Object
+    Dim ultimaFila As Long
+
+    ' Establece la hoja de trabajo
+    Set ws = ThisWorkbook.Sheets("EUROFIRMS")
+
+    ' Determina la última fila con datos en la columna F
+    ultimaFila = ws.Cells(ws.Rows.Count, "F").End(xlUp).Row
+
+    ' Crea el objeto RegExp
+    Set regex = CreateObject("VBScript.RegExp")
+    With regex
+        .Pattern = "^([A-Z][a-z]*)(\s[A-Z][a-z]*)*$"
+        .IgnoreCase = False
+        .Global = False
+    End With
+
+    ' Recorre las celdas de la columna F
+    For Each celda In ws.Range("F3:F" & ultimaFila)
+        If regex.Test(Trim(celda.Value)) Then
+            ' Si coincide con la expresión, pintamos la celda de verde oliva
+            celda.Interior.Color = RGB(107, 142, 35) ' Verde oliva
+        Else
+            ' Si no coincide, limpiamos cualquier color previo
+            celda.Interior.ColorIndex = xlNone
+        End If
+    Next celda
+
+    MsgBox "Proceso terminado: nombres con formato correcto están en verde oliva.", vbInformation
+
+End Sub

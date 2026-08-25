@@ -1,0 +1,58 @@
+' Procedimiento que identifica y marca en rojo los nombres duplicados dentro de la misma empresa,
+' ignorando diferencias entre mayúsculas y minúsculas.
+Sub BuscarDuplicadosMismoEmpresa()
+
+    ' Declaración de variables para hoja, filas y datos temporales
+    Dim ws As Worksheet
+    Dim ultimaFila As Long
+    Dim i As Long, j As Long
+    Dim empresa_i As String, nombre_i As String
+    Dim empresa_j As String, nombre_j As String
+
+    ' Constantes para definir las columnas de empresa y nombre
+    Const COL_EMPRESA As String = "A"
+    Const COL_NOMBRE As String = "B"
+
+    ' Establecer la hoja en la que se va a trabajar
+    Set ws = ThisWorkbook.Sheets("Hoja1")
+
+    ' Determinar la última fila con datos en la columna de nombres
+    ultimaFila = ws.Cells(ws.Rows.Count, COL_NOMBRE).End(xlUp).Row
+
+    ' Limpiar colores anteriores en la columna de nombres
+    With ws.Range(COL_NOMBRE & "2:" & COL_NOMBRE & ultimaFila)
+        .Font.Color = vbBlack
+    End With
+
+    ' Recorrer cada fila desde la segunda hasta la penúltima
+    For i = 2 To ultimaFila - 1
+
+        ' Leer empresa y nombre de la fila actual, eliminando espacios
+        empresa_i = Trim(ws.Cells(i, COL_EMPRESA).Value)
+        nombre_i = Trim(ws.Cells(i, COL_NOMBRE).Value)
+
+        ' Comparar con todas las filas siguientes
+        For j = i + 1 To ultimaFila
+
+            ' Leer empresa y nombre de la fila comparada
+            empresa_j = Trim(ws.Cells(j, COL_EMPRESA).Value)
+            nombre_j = Trim(ws.Cells(j, COL_NOMBRE).Value)
+
+            ' Comparación sin distinguir mayúsculas/minúsculas
+            If (nombre_i <> "") And _
+               (LCase(nombre_i) = LCase(nombre_j)) And _
+               (LCase(empresa_i) = LCase(empresa_j)) Then
+
+                ' Marcar en rojo ambos nombres duplicados
+                ws.Cells(i, COL_NOMBRE).Font.Color = vbRed
+                ws.Cells(j, COL_NOMBRE).Font.Color = vbRed
+
+            End If
+
+        Next j
+    Next i
+
+    ' Mostrar mensaje de finalización
+    MsgBox "Búsqueda de duplicados por empresa completada.", vbInformation
+
+End Sub

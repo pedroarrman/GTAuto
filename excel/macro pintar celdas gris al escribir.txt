@@ -1,0 +1,80 @@
+Sub CompararListasYActualizar()
+    ' Declaración de variables para hojas
+    Dim hoja1 As Worksheet, hoja2 As Worksheet
+
+    ' Rango de nombres en Hoja1 y Hoja2
+    Dim nombresHoja1 As Range, nombresHoja2 As Range
+
+    ' Variables de control
+    Dim celda As Range
+    Dim coincidencia As Boolean
+    Dim hayCoincidencias As Boolean
+    Dim filaNueva As Long
+
+    ' Asignar hojas
+    Set hoja1 = ThisWorkbook.Sheets("Hoja1")
+    Set hoja2 = ThisWorkbook.Sheets("Hoja2")
+
+    ' Definir los rangos de nombres dinámicamente según última fila con datos
+    Set nombresHoja1 = hoja1.Range("B1:B" & hoja1.Cells(hoja1.Rows.Count, "B").End(xlUp).Row)
+    Set nombresHoja2 = hoja2.Range("A1:A" & hoja2.Cells(hoja2.Rows.Count, "A").End(xlUp).Row)
+
+    ' Inicializar indicador de coincidencias
+    hayCoincidencias = False
+
+    ' --- Comparar nombres entre Hoja1 y Hoja2 ---
+    For Each celda In nombresHoja1
+        ' Evitar celdas vacías
+        If Not IsEmpty(celda.Value) Then
+            
+            ' Buscar coincidencia exacta en Hoja2 columna A
+            coincidencia = Not hoja2.Columns("A").Find( _
+                                What:=celda.Value, _
+                                LookIn:=xlValues, _
+                                LookAt:=xlWhole _
+                            ) Is Nothing
+
+            If coincidencia Then
+                ' Solo cambiar el color del texto (fuente) a rojo
+                celda.Font.Color = RGB(255, 0, 0)
+                
+                ' NO cambiar el fondo (se conserva tal como está)
+
+                ' Marcar que al menos una coincidencia fue encontrada
+                hayCoincidencias = True
+            End If
+        End If
+    Next celda
+
+    ' --- Acciones según resultado ---
+    If hayCoincidencias Then
+        ' Si hubo coincidencias, advertir al usuario
+        MsgBox "NO SE HAN AÑADIDO NOMBRES NUEVOS A LA LISTA", vbExclamation
+    Else
+        ' Si NO hubo ninguna coincidencia, agregar nuevos nombres a partir de fila 1150
+        filaNueva = 1150
+
+        For Each celda In nombresHoja2
+            If Not IsEmpty(celda.Value) Then
+                
+                ' Buscar si el nombre ya está en Hoja1
+                coincidencia = Not hoja1.Columns("B").Find( _
+                                    What:=celda.Value, _
+                                    LookIn:=xlValues, _
+                                    LookAt:=xlWhole _
+                                ) Is Nothing
+
+                ' Si el nombre NO está presente en Hoja1, agregarlo
+                If Not coincidencia Then
+                    hoja1.Cells(filaNueva, "B").Value = celda.Value
+                    filaNueva = filaNueva + 1
+                End If
+            End If
+        Next celda
+    End If
+
+    ' Mensaje final de éxito
+    MsgBox "Proceso completado", vbInformation
+End Sub
+
+

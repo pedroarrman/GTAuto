@@ -1,0 +1,62 @@
+Sub ColorearRepetidosDesdeSegundaAparicion()
+    
+    ' Declaración de variables
+    Dim ws As Worksheet                     ' Objeto para la hoja de cálculo donde se trabaja
+    Dim ultimaFila As Long                  ' Última fila con datos en la columna a comparar
+    Dim celda As Range                      ' Celda individual dentro del rango a recorrer
+    Dim rango As Range                      ' Rango de celdas a evaluar
+    Dim contador As Object                  ' Diccionario para contar repeticiones
+    Dim valorCelda As String                ' Texto de cada celda, ya normalizado
+    Dim columnaComparar As String           ' Columna donde se buscarán duplicados
+    
+    ' Establecer la hoja donde se ejecutará el código (modificable según necesidad)
+    Set ws = ThisWorkbook.Sheets("Hoja1")
+    
+    ' Crear un diccionario para llevar un conteo de los valores únicos encontrados
+    Set contador = CreateObject("Scripting.Dictionary")
+    
+    ' Definir qué columna se quiere analizar (puede cambiarse fácilmente a "B", "C", etc.)
+    columnaComparar = "A"
+
+    ' Calcular la última fila con datos en la columna definida
+    ultimaFila = ws.Cells(ws.Rows.Count, columnaComparar).End(xlUp).Row
+
+    ' Establecer el rango de celdas desde la fila 1 hasta la última con datos
+    Set rango = ws.Range(columnaComparar & "1:" & columnaComparar & ultimaFila)
+
+    ' Restaurar el color de fuente predeterminado (quitar colores anteriores)
+    rango.Font.ColorIndex = xlAutomatic
+
+    ' Recorrer cada celda dentro del rango definido
+    For Each celda In rango
+        
+        ' Obtener el valor de la celda, eliminando espacios y pasando a minúsculas
+        valorCelda = LCase(Trim(celda.Value))
+        
+        ' Evaluar solo si la celda no está vacía
+        If valorCelda <> "" Then
+            
+            ' Si el valor ya existe en el diccionario, es una repetición
+            If contador.exists(valorCelda) Then
+                
+                ' Cambiar color de fuente a azul desde la segunda aparición
+                celda.Font.Color = RGB(0, 0, 255)
+                
+                ' Aumentar el contador (opcional, pero puede usarse para estadísticas)
+                contador(valorCelda) = contador(valorCelda) + 1
+            
+            Else
+                ' Si es la primera vez que aparece, agregarlo al diccionario
+                contador.Add valorCelda, 1
+            End If
+        
+        End If
+    Next celda
+
+    ' === ADVERTENCIA AL FINAL DEL PROCESO ===
+    MsgBox "Proceso completado. Las celdas repetidas (a partir de la segunda aparición) han sido coloreadas en verde oliva." & vbCrLf & _
+           "Revisa visualmente la columna '" & columnaComparar & "' para verificar los resultados.", vbInformation, "Duplicados detectados"
+
+End Sub
+
+

@@ -1,0 +1,140 @@
+Sub ExportarScriptSQL()
+    Dim db As DAO.Database
+    Dim tdf As DAO.TableDef
+    Dim fld As DAO.Field
+    Dim idx As DAO.Index
+    Dim rel As DAO.Relation
+    Dim sSQL As String
+    Dim archivo As Integer
+    Dim rutaArchivo As String
+    
+    rutaArchivo = CurrentProject.Path & "\script_creacion.sql"
+    archivo = FreeFile
+    Open rutaArchivo For Output As archivo
+    
+    Set db = CurrentDb
+
+    ' === CREACIÓN DE TABLAS ===
+    For Each tdf In db.TableDefs
+        If Left(tdf.Name, 4) <> "MSys" And Left(tdf.Name, 1) <> "~" Then
+            sSQL = "CREATE TABLE [" & tdf.Name & "] (" & vbCrLf
+            
+            ' Campos
+            For Each fld In tdf.Fields
+                sSQL = sSQL & "    [" & fld.Name & "] " & TipoSQL(fld.Type, fld.Size) & _
+                        IIf(fld.Required, " NOT NULL", "") & "," & vbCrLf
+            Next fld
+            
+            ' Clave primaria
+            Dim pk As String
+            pk = ""
+            For Each idx In tdf.Indexes
+                If idx.Primary Then
+                    pk = "    CONSTRAINT [PK_" & tdf.Name & "] PRIMARY KEY ("
+                    Dim fldPK As DAO.Field
+                    For Each fldPK In idx.Fields
+                        pk = pk & "[" & fldPK.Name & "], "
+                    Next fldPK
+                    pk = Left(pk, Len(pk) - 2) & ")" & vbCrLf
+                    Exit For
+                End If
+            Next idx
+            
+            If pk <> "" Then
+                sSQL = sSQL & pk
+            Else
+                sSQL = Left(sSQL, Len(sSQL) - 3) & vbCrLf ' Quitar última coma
+            End If
+            
+            sSQL = sSQL & ");" & vbCrLf & vbCrLf
+            Print #archivo, sSQL
+        End If
+    Next tdf
+
+    ' === RELACIONES (FOREIGN KEYS) ===
+    Print #archivo, "-- Relaciones (FOREIGN KEYS)" & vbCrLf
+    For Each rel In db.Relations
+        If Left(rel.Name, 4) <> "MSys" Then
+            sSQL = "ALTER TABLE [" & rel.ForeignTable & "] ADD CONSTRAINT [" & rel.Name & "] FOREIGN KEY ("
+            Dim camposHijo As String, camposPadre As String
+            camposHijo = ""
+            camposPadre = ""
+            Dim i As Integer
+            For i = 0 To rel.Fields.Count - 1
+                camposHijo = camposHijo & "[" & rel.Fields(i).ForeignName & "], "
+                camposPadre = camposPadre & "[" & rel.Fields(i).Name & "], "
+            Next i
+            camposHijo = Left(camposHijo, Len(camposHijo) - 2)
+            camposPadre = Left(camposPadre, Len(camposPadre) - 2)
+            sSQL = sSQL & camposHijo & ") REFERENCES [" & rel.Table & "] (" & camposPadre & ");" & vbCrLf
+            Print #archivo, sSQL
+        End If
+    Next rel
+
+    ' === ÍNDICES ÚNICOS ===
+    Print #archivo, vbCrLf & "-- Índices únicos" & vbCrLf
+    For Each tdf In db.TableDefs
+        If Left(tdf.Name, 4) <> "MSys" And Left(tdf.Name, 1) <> "~" Then
+            For Each idx In tdf.Indexes
+                If idx.Unique And Not idx.Primary Then
+                    sSQL = "CREATE UNIQUE INDEX [" & idx.Name & "] ON [" & tdf.Name & "] ("
+                    Dim fldUniq As DAO.Field
+                    For Each fldUniq In idx.Fields
+                        sSQL = sSQL & "[" & fldUniq.Name & "], "
+                    Next fldUniq
+                    sSQL = Left(sSQL, Len(sSQL) - 2) & ");"
+                    Print #archivo, sSQL
+                End If
+            Next idx
+        End If
+    Next tdf
+
+    ' === CONSULTAS (QUERYDEFS) ===
+    Print #archivo, vbCrLf & "-- Consultas definidas por el usuario" & vbCrLf
+    Dim qdf As DAO.QueryDef
+    For Each qdf In db.QueryDefs
+        If Left(qdf.Name, 4) <> "MSys" And Left(qdf.Name, 1) <> "~" Then
+            On Error Resume Next
+            Dim sqlConsulta As String
+            sqlConsulta = qdf.SQL
+            If Err.Number = 0 Then
+                Print #archivo, "-- Consulta: " & qdf.Name
+                Print #archivo, sqlConsulta & ";" & vbCrLf
+            Else
+                Print #archivo, "-- No se pudo exportar la consulta: " & qdf.Name
+                Err.Clear
+            End If
+            On Error GoTo 0
+        End If
+    Next qdf
+
+    Close archivo
+    MsgBox "Script exportado en: " & rutaArchivo, vbInformation
+End Sub
+
+Function TipoSQL(tipoCampo As Integer, tamano As Long) As String
+    Select Case tipoCampo
+        Case dbText
+            TipoSQL = "TEXT(" & tamano & ")"
+        Case dbMemo
+            TipoSQL = "MEMO"
+        Case dbByte
+            TipoSQL = "BYTE"
+        Case dbInteger
+            TipoSQL = "SMALLINT"
+        Case dbLong
+            TipoSQL = "INTEGER"
+        Case dbSingle
+            TipoSQL = "REAL"
+        Case dbDouble
+            TipoSQL = "DOUBLE"
+        Case dbCurrency
+            TipoSQL = "CURRENCY"
+        Case dbDate
+            TipoSQL = "DATETIME"
+        Case dbBoolean
+            TipoSQL = "YESNO"
+        Case Else
+            TipoSQL = "UNKNOWN"
+    End Select
+End Function

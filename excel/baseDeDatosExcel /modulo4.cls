@@ -10,7 +10,7 @@ Sub RellenarFechasReconocimiento()
     Set wsTemp = ThisWorkbook.Sheets("TEMPOREROS")
     Set wsComp = ThisWorkbook.Sheets("COMPARACIONES")
     
-    ' Últimas filas
+    ' Ãšltimas filas
     ultFilaTemp = wsTemp.Cells(wsTemp.Rows.count, "B").End(xlUp).Row
     ultFilaComp = wsComp.Cells(wsComp.Rows.count, "C").End(xlUp).Row
 
@@ -24,7 +24,7 @@ Sub RellenarFechasReconocimiento()
             
             If Trim(wsComp.Cells(r, "C").Value) = dni Then
                 
-                ' Si columna N está vacía
+                ' Si columna N estÃ¡ vacÃ­a
                 If wsTemp.Cells(i, "N").Value = "" Then
                     
                     ' Copia COMPARACIONES columna E ? TEMPOREROS columna N
@@ -32,7 +32,7 @@ Sub RellenarFechasReconocimiento()
                     
                 End If
                 
-                Exit For ' deja de buscar, ya encontró el DNI
+                Exit For ' deja de buscar, ya encontrÃ³ el DNI
             End If
             
         Next r

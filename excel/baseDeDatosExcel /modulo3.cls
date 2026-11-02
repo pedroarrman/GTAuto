@@ -18,7 +18,7 @@ Sub ClasificarNacionalidad_ExcluyendoComparaciones()
             GoTo SiguienteHoja
         End If
 
-        ' Última fila con datos en la columna B
+        ' Ãšltima fila con datos en la columna B
         lastRow = ws.Cells(ws.Rows.count, "B").End(xlUp).Row
 
         ' Recorrer filas
@@ -26,7 +26,7 @@ Sub ClasificarNacionalidad_ExcluyendoComparaciones()
 
             valor = Trim(ws.Cells(i, "B").Value)
 
-            ' Si la celda está vacía ? limpiar D
+            ' Si la celda estÃ¡ vacÃ­a ? limpiar D
             If valor = "" Then
                 ws.Cells(i, "D").Value = ""
                 GoTo SiguienteFila

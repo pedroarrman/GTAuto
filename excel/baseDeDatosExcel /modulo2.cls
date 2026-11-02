@@ -4,25 +4,25 @@
 '   - Comparar la lista de nombres de una hoja de SOCIEDAD con la hoja COMPARACIONES.
 '   - Marcar en azul los nombres que ya existen en COMPARACIONES.
 '   - Insertar en rojo los nombres nuevos (que no existen en COMPARACIONES).
-'   - Detecta nombres aunque estén en distinto orden y normaliza tildes y guiones.
-'   * SE NECESITA AÑADIR UNA LÓGICA QUE ENTIENDA LAS ABREVIATURAS, POR EJEMPLO: fdez. y fernandez COMO UNA MISMA COSA
+'   - Detecta nombres aunque estÃ©n en distinto orden y normaliza tildes y guiones.
+'   * SE NECESITA AÃ‘ADIR UNA LÃ“GICA QUE ENTIENDA LAS ABREVIATURAS, POR EJEMPLO: fdez. y fernandez COMO UNA MISMA COSA
 '---------------------------------------------------------------
 Sub CompararNombres()
 
     '-----------------------------------------------------------
-    ' Declaración de variables
+    ' DeclaraciÃ³n de variables
     '-----------------------------------------------------------
-    Dim wsSOCIEDAD As Worksheet         ' Hoja de la SOCIEDAD (donde están los nombres a comparar)
+    Dim wsSOCIEDAD As Worksheet         ' Hoja de la SOCIEDAD (donde estÃ¡n los nombres a comparar)
     Dim wsComparaciones As Worksheet    ' Hoja COMPARACIONES
-    Dim dict As Object                  ' Diccionario para almacenar nombres únicos de COMPARACIONES
+    Dim dict As Object                  ' Diccionario para almacenar nombres Ãºnicos de COMPARACIONES
     Dim i As Long                       ' Contador de bucles
-    Dim filaInsertar As Long            ' Fila donde se insertarán nombres nuevos
+    Dim filaInsertar As Long            ' Fila donde se insertarÃ¡n nombres nuevos
     Dim nombreOriginal As String        ' Nombre tal como aparece en la hoja
-    Dim nombreNormalizado As String     ' Nombre normalizado para comparación
-    Dim ultimaFilaSOCIEDAD As Long      ' Última fila con datos en la hoja SOCIEDAD
-    Dim ultimaFilaComp As Long          ' Última fila con datos en hoja COMPARACIONES
-    Dim columnaNombres As String        ' Columna donde están los nombres en la hoja SOCIEDAD
-    Dim columnaComparaciones As String  ' Columna donde están los nombres en hoja COMPARACIONES
+    Dim nombreNormalizado As String     ' Nombre normalizado para comparaciÃ³n
+    Dim ultimaFilaSOCIEDAD As Long      ' Ãšltima fila con datos en la hoja SOCIEDAD
+    Dim ultimaFilaComp As Long          ' Ãšltima fila con datos en hoja COMPARACIONES
+    Dim columnaNombres As String        ' Columna donde estÃ¡n los nombres en la hoja SOCIEDAD
+    Dim columnaComparaciones As String  ' Columna donde estÃ¡n los nombres en hoja COMPARACIONES
 
     '-----------------------------------------------------------
     ' Asignar hojas
@@ -37,19 +37,19 @@ Sub CompararNombres()
     columnaComparaciones = "A"     ' Columna de nombres en hoja COMPARACIONES
 
     '-----------------------------------------------------------
-    ' Crear diccionario para búsqueda rápida de nombres
+    ' Crear diccionario para bÃºsqueda rÃ¡pida de nombres
     '-----------------------------------------------------------
     Set dict = CreateObject("Scripting.Dictionary")
 
     '-----------------------------------------------------------
-    ' Obtener la última fila con datos en ambas hojas
+    ' Obtener la Ãºltima fila con datos en ambas hojas
     '-----------------------------------------------------------
     ultimaFilaComp = wsComparaciones.Cells(wsComparaciones.Rows.count, columnaComparaciones).End(xlUp).Row
     ultimaFilaSOCIEDAD = wsSOCIEDAD.Cells(wsSOCIEDAD.Rows.count, columnaNombres).End(xlUp).Row
 
     '-----------------------------------------------------------
     ' Llenar el diccionario con nombres de la hoja COMPARACIONES
-    ' Normalización robusta: insensible a mayúsculas, tildes, guiones y orden de palabras
+    ' NormalizaciÃ³n robusta: insensible a mayÃºsculas, tildes, guiones y orden de palabras
     '-----------------------------------------------------------
     For i = 1 To ultimaFilaComp
         nombreOriginal = Trim(wsComparaciones.Cells(i, columnaComparaciones).Value)
@@ -94,10 +94,10 @@ Sub CompararNombres()
 End Sub
 
 '---------------------------------------------------------------
-' FUNCIÓN: NormalizarNombre
+' FUNCIÃ“N: NormalizarNombre
 ' OBJETIVO:
-'   - Normalizar nombres para comparación robusta.
-'   - Insensible a mayúsculas/minúsculas, tildes, guiones y orden de palabras.
+'   - Normalizar nombres para comparaciÃ³n robusta.
+'   - Insensible a mayÃºsculas/minÃºsculas, tildes, guiones y orden de palabras.
 '---------------------------------------------------------------
 Function NormalizarNombre(nombre As String) As String
     Dim palabras() As String
@@ -107,25 +107,25 @@ Function NormalizarNombre(nombre As String) As String
     Dim count As Long
 
     '-----------------------------------------------------------
-    ' Convertir a minúsculas y eliminar espacios al inicio y fin
+    ' Convertir a minÃºsculas y eliminar espacios al inicio y fin
     '-----------------------------------------------------------
     nombre = Trim(LCase(nombre))
 
     '-----------------------------------------------------------
     ' Reemplazar caracteres con tilde por su equivalente sin tilde
-    ' Reemplazar ñ por n y guiones por espacios
+    ' Reemplazar Ã± por n y guiones por espacios
     '-----------------------------------------------------------
-    nombre = Replace(nombre, "á", "a")
-    nombre = Replace(nombre, "é", "e")
-    nombre = Replace(nombre, "í", "i")
-    nombre = Replace(nombre, "ó", "o")
-    nombre = Replace(nombre, "ú", "u")
-    nombre = Replace(nombre, "ü", "u")
-    nombre = Replace(nombre, "ñ", "n")
+    nombre = Replace(nombre, "Ã¡", "a")
+    nombre = Replace(nombre, "Ã©", "e")
+    nombre = Replace(nombre, "Ã­", "i")
+    nombre = Replace(nombre, "Ã³", "o")
+    nombre = Replace(nombre, "Ãº", "u")
+    nombre = Replace(nombre, "Ã¼", "u")
+    nombre = Replace(nombre, "Ã±", "n")
     nombre = Replace(nombre, "-", " ")
 
     '-----------------------------------------------------------
-    ' Separar en palabras y limpiar palabras vacías
+    ' Separar en palabras y limpiar palabras vacÃ­as
     '-----------------------------------------------------------
     palabras = Split(nombre, " ")
     ReDim lista(0)
@@ -139,7 +139,7 @@ Function NormalizarNombre(nombre As String) As String
     Next i
 
     '-----------------------------------------------------------
-    ' Ordenar palabras alfabéticamente (burbuja simple)
+    ' Ordenar palabras alfabÃ©ticamente (burbuja simple)
     '-----------------------------------------------------------
     For i = LBound(lista) To UBound(lista) - 1
         For j = i + 1 To UBound(lista)

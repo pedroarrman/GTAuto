@@ -1,11 +1,11 @@
 '====================================================================================
-' FUNCIÓN: EvaluarFechaEnFila
+' FUNCIÃ“N: EvaluarFechaEnFila
 '
 ' OBJETIVO:
 '   - Revisar la fecha de la columna G en la fila modificada.
 '   - Si la fecha es anterior a hoy ? fuente roja.
 '   - Si es hoy o posterior ? fuente negra.
-'   - Si la celda está vacía ? fuente negra.
+'   - Si la celda estÃ¡ vacÃ­a ? fuente negra.
 '
 '====================================================================================
 Public Sub EvaluarFechaEnFila(ByVal ws As Worksheet, ByVal fila As Long)
@@ -19,7 +19,7 @@ Public Sub EvaluarFechaEnFila(ByVal ws As Worksheet, ByVal fila As Long)
     fecha = ws.Cells(fila, "G").Value
 
     '-------------------------------------------------------------
-    ' CASO 1: Celda vacía ? volver a negro
+    ' CASO 1: Celda vacÃ­a ? volver a negro
     '-------------------------------------------------------------
     If Trim(fecha & "") = "" Then
         ws.Rows(fila).Font.Color = vbBlack

@@ -1,8 +1,8 @@
 ' Procedimiento que identifica y marca en rojo los nombres duplicados dentro de la misma empresa,
-' ignorando diferencias entre mayúsculas y minúsculas.
+' ignorando diferencias entre mayÃºsculas y minÃºsculas.
 Sub BuscarDuplicadosMismoEmpresa()
 
-    ' Declaración de variables para hoja, filas y datos temporales
+    ' DeclaraciÃ³n de variables para hoja, filas y datos temporales
     Dim ws As Worksheet
     Dim ultimaFila As Long
     Dim i As Long, j As Long
@@ -16,7 +16,7 @@ Sub BuscarDuplicadosMismoEmpresa()
     ' Establecer la hoja en la que se va a trabajar
     Set ws = ThisWorkbook.Sheets("Hoja1")
 
-    ' Determinar la última fila con datos en la columna de nombres
+    ' Determinar la Ãºltima fila con datos en la columna de nombres
     ultimaFila = ws.Cells(ws.Rows.Count, COL_NOMBRE).End(xlUp).Row
 
     ' Limpiar colores anteriores en la columna de nombres
@@ -24,7 +24,7 @@ Sub BuscarDuplicadosMismoEmpresa()
         .Font.Color = vbBlack
     End With
 
-    ' Recorrer cada fila desde la segunda hasta la penúltima
+    ' Recorrer cada fila desde la segunda hasta la penÃºltima
     For i = 2 To ultimaFila - 1
 
         ' Leer empresa y nombre de la fila actual, eliminando espacios
@@ -38,7 +38,7 @@ Sub BuscarDuplicadosMismoEmpresa()
             empresa_j = Trim(ws.Cells(j, COL_EMPRESA).Value)
             nombre_j = Trim(ws.Cells(j, COL_NOMBRE).Value)
 
-            ' Comparación sin distinguir mayúsculas/minúsculas
+            ' ComparaciÃ³n sin distinguir mayÃºsculas/minÃºsculas
             If (nombre_i <> "") And _
                (LCase(nombre_i) = LCase(nombre_j)) And _
                (LCase(empresa_i) = LCase(empresa_j)) Then
@@ -52,7 +52,7 @@ Sub BuscarDuplicadosMismoEmpresa()
         Next j
     Next i
 
-    ' Mostrar mensaje de finalización
-    MsgBox "Búsqueda de duplicados por empresa completada.", vbInformation
+    ' Mostrar mensaje de finalizaciÃ³n
+    MsgBox "BÃºsqueda de duplicados por empresa completada.", vbInformation
 
 End Sub

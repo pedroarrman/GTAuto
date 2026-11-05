@@ -1,27 +1,27 @@
 Sub ColorearRepetidosDesdeSegundaAparicion()
     
-    ' Declaración de variables
-    Dim ws As Worksheet                     ' Objeto para la hoja de cálculo donde se trabaja
-    Dim ultimaFila As Long                  ' Última fila con datos en la columna a comparar
+    ' DeclaraciÃ³n de variables
+    Dim ws As Worksheet                     ' Objeto para la hoja de cÃ¡lculo donde se trabaja
+    Dim ultimaFila As Long                  ' Ãšltima fila con datos en la columna a comparar
     Dim celda As Range                      ' Celda individual dentro del rango a recorrer
     Dim rango As Range                      ' Rango de celdas a evaluar
     Dim contador As Object                  ' Diccionario para contar repeticiones
     Dim valorCelda As String                ' Texto de cada celda, ya normalizado
-    Dim columnaComparar As String           ' Columna donde se buscarán duplicados
+    Dim columnaComparar As String           ' Columna donde se buscarÃ¡n duplicados
     
-    ' Establecer la hoja donde se ejecutará el código (modificable según necesidad)
+    ' Establecer la hoja donde se ejecutarÃ¡ el cÃ³digo (modificable segÃºn necesidad)
     Set ws = ThisWorkbook.Sheets("Hoja1")
     
-    ' Crear un diccionario para llevar un conteo de los valores únicos encontrados
+    ' Crear un diccionario para llevar un conteo de los valores Ãºnicos encontrados
     Set contador = CreateObject("Scripting.Dictionary")
     
-    ' Definir qué columna se quiere analizar (puede cambiarse fácilmente a "B", "C", etc.)
+    ' Definir quÃ© columna se quiere analizar (puede cambiarse fÃ¡cilmente a "B", "C", etc.)
     columnaComparar = "A"
 
-    ' Calcular la última fila con datos en la columna definida
+    ' Calcular la Ãºltima fila con datos en la columna definida
     ultimaFila = ws.Cells(ws.Rows.Count, columnaComparar).End(xlUp).Row
 
-    ' Establecer el rango de celdas desde la fila 1 hasta la última con datos
+    ' Establecer el rango de celdas desde la fila 1 hasta la Ãºltima con datos
     Set rango = ws.Range(columnaComparar & "1:" & columnaComparar & ultimaFila)
 
     ' Restaurar el color de fuente predeterminado (quitar colores anteriores)
@@ -30,19 +30,19 @@ Sub ColorearRepetidosDesdeSegundaAparicion()
     ' Recorrer cada celda dentro del rango definido
     For Each celda In rango
         
-        ' Obtener el valor de la celda, eliminando espacios y pasando a minúsculas
+        ' Obtener el valor de la celda, eliminando espacios y pasando a minÃºsculas
         valorCelda = LCase(Trim(celda.Value))
         
-        ' Evaluar solo si la celda no está vacía
+        ' Evaluar solo si la celda no estÃ¡ vacÃ­a
         If valorCelda <> "" Then
             
-            ' Si el valor ya existe en el diccionario, es una repetición
+            ' Si el valor ya existe en el diccionario, es una repeticiÃ³n
             If contador.exists(valorCelda) Then
                 
-                ' Cambiar color de fuente a azul desde la segunda aparición
+                ' Cambiar color de fuente a azul desde la segunda apariciÃ³n
                 celda.Font.Color = RGB(0, 0, 255)
                 
-                ' Aumentar el contador (opcional, pero puede usarse para estadísticas)
+                ' Aumentar el contador (opcional, pero puede usarse para estadÃ­sticas)
                 contador(valorCelda) = contador(valorCelda) + 1
             
             Else
@@ -54,7 +54,7 @@ Sub ColorearRepetidosDesdeSegundaAparicion()
     Next celda
 
     ' === ADVERTENCIA AL FINAL DEL PROCESO ===
-    MsgBox "Proceso completado. Las celdas repetidas (a partir de la segunda aparición) han sido coloreadas en verde oliva." & vbCrLf & _
+    MsgBox "Proceso completado. Las celdas repetidas (a partir de la segunda apariciÃ³n) han sido coloreadas en verde oliva." & vbCrLf & _
            "Revisa visualmente la columna '" & columnaComparar & "' para verificar los resultados.", vbInformation, "Duplicados detectados"
 
 End Sub

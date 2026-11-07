@@ -1,0 +1,28 @@
+Sub FormatearDNIsColumnaD()
+    Dim celda As Range
+    Dim dni As String
+    Dim nuevoFormato As String
+    Dim ws As Worksheet
+    
+    Set ws = ActiveSheet
+
+    For Each celda In ws.Range("D2:D147")
+        dni = Trim(celda.Value)
+        
+        If dni <> "" Then
+            If IsNumeric(Left(dni, 1)) Then
+                ' Formato 00000000X ? 00.000.000-X
+                If Len(dni) = 9 Then
+                    nuevoFormato = Left(dni, 2) & "." & Mid(dni, 3, 3) & "." & Mid(dni, 6, 2) & "-" & Right(dni, 1)
+                    celda.Value = nuevoFormato
+                End If
+            Else
+                ' Formato X0000000X ? X-0000000-X
+                If Len(dni) = 9 Then
+                    nuevoFormato = Left(dni, 1) & "-" & Mid(dni, 2, 7) & "-" & Right(dni, 1)
+                    celda.Value = nuevoFormato
+                End If
+            End If
+        End If
+    Next celda
+End Sub

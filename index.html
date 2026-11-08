@@ -1,0 +1,33 @@
+var SHEET_NAME_RESPUESTAS = "Respuestas";
+var SHEET_NAME_PREGUNTAS = "Preguntas";
+
+function doGet(e) {
+  var action = (e && e.parameter && e.parameter.action) ? e.parameter.action : "preguntas";
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  
+  if (action === "respuestas") {
+    var sheet = ss.getSheetByName(SHEET_NAME_RESPUESTAS);
+    var data = sheet.getDataRange().getValues();
+    return ContentService.createTextOutput(JSON.stringify(data))
+      .setMimeType(ContentService.MimeType.JSON);
+  } else {
+    var sheet = ss.getSheetByName(SHEET_NAME_PREGUNTAS);
+    var data = sheet.getDataRange().getValues();
+    var preguntas = [];
+    
+    for (var i = 1; i < data.length; i++) {
+      var row = data[i];
+      preguntas.push({
+        id: row[0],
+        bloque: row[1],
+        orden: row[2],
+        pregunta: row[3],
+        tipo: row[4],
+        opciones: [row[5], row[6], row[7], row[8], row[9]]
+      });
+    }
+    
+    return ContentService.createTextOutput(JSON.stringify(preguntas))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}

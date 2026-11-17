@@ -1,0 +1,11 @@
+Windows PowerShell
+Copyright (C) Microsoft Corporation. Todos los derechos reservados.
+
+Prueba la nueva tecnología PowerShell multiplataforma https://aka.ms/pscore6
+
+PS C:\Users\Pedro> cd Downloads
+PS C:\Users\Pedro\Downloads> python -m http.server 8000
+Serving HTTP on :: port 8000 (http://[::]:8000/) ...
+::1 - - [08/Aug/2026 13:48:36] "GET /sandbox-crm-form.html HTTP/1.1" 200 -
+::1 - - [08/Aug/2026 13:58:55] "GET / HTTP/1.1" 200 -
+::1 - - [08/Aug/2026 13:59:06] "GET /sandbox-analytics-dashboard.html HTTP/1.1" 200 -
